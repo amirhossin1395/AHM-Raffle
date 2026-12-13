@@ -1,5 +1,5 @@
 name: ahm_raffle
-description: نرم‌افزار فارسی و آفلاین قرعه‌کشی
+description: ابزار فارسی و آفلاین مدیریت فهرست و انتخاب تصادفی
 publish_to: 'none'
 version: 0.2.0+2
 environment:
