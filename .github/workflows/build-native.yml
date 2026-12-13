@@ -36,7 +36,7 @@ jobs:
               text = path.read_text(encoding="utf-8")
               text = text.replace(
                   "mavenCentral()",
-                  'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\\n        mavenCentral()'
+                  'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }' + chr(10) + '        mavenCentral()'
               )
               path.write_text(text, encoding="utf-8")
           PY
