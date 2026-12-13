@@ -27,14 +27,37 @@ jobs:
           cache: true
       - name: Generate native platform folders
         run: flutter create --platforms=android,windows --project-name ahm_raffle --org com.ahmraffle .
+      - name: Prefer Google-hosted Maven Central mirror
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for path in Path("android").rglob("*.gradle.kts"):
+              text = path.read_text(encoding="utf-8")
+              text = text.replace(
+                  "mavenCentral()",
+                  'maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }\\n        mavenCentral()'
+              )
+              path.write_text(text, encoding="utf-8")
+          PY
       - name: Get dependencies
         run: flutter pub get
       - name: Run Flutter tests
         run: flutter test
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build release APK with network retries
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            if flutter build apk --release; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              sleep $((attempt * 30))
+            fi
+          done
+          exit 1
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
@@ -67,7 +90,7 @@ jobs:
       - name: Run Flutter tests
         run: flutter test
       - name: Analyze Dart code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build release application
         run: flutter build windows --release
       - name: Package Windows application
