@@ -36,6 +36,8 @@ class RaffleHomePage extends StatefulWidget {
 class _RaffleHomePageState extends State<RaffleHomePage>
     with SingleTickerProviderStateMixin {
   final _inputController = TextEditingController();
+  final _singleNameController = TextEditingController();
+  final _winnerCountController = TextEditingController(text: '1');
   final _random = Random.secure();
   final List<String> _participants = [];
   final List<String> _winners = [];
@@ -55,8 +57,26 @@ class _RaffleHomePageState extends State<RaffleHomePage>
   @override
   void dispose() {
     _inputController.dispose();
+    _singleNameController.dispose();
+    _winnerCountController.dispose();
     _spinController.dispose();
     super.dispose();
+  }
+
+  void _addSingleParticipant() {
+    final name = _singleNameController.text.trim();
+    if (name.isEmpty) return;
+    setState(() {
+      _participants.add(name);
+      _singleNameController.clear();
+    });
+  }
+
+  void _updateWinnerCount(String value) {
+    final parsed = int.tryParse(value.trim());
+    if (parsed != null && parsed > 0) {
+      setState(() => _winnerCount = parsed);
+    }
   }
 
   void _addParticipants() {
@@ -78,7 +98,13 @@ class _RaffleHomePageState extends State<RaffleHomePage>
 
   Future<void> _drawWinners() async {
     if (_isDrawing || _participants.isEmpty) return;
-    final count = min(_winnerCount, _participants.length);
+    if (_winnerCount > _participants.length) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعداد برنده‌ها نمی‌تواند از تعداد شرکت‌کنندگان بیشتر باشد.')),
+      );
+      return;
+    }
+    final count = _winnerCount;
     setState(() {
       _isDrawing = true;
       _winners.clear();
@@ -105,6 +131,7 @@ class _RaffleHomePageState extends State<RaffleHomePage>
       _participants.clear();
       _winners.clear();
       _winnerCount = 1;
+      _winnerCountController.text = '1';
     });
   }
 
@@ -140,11 +167,35 @@ class _RaffleHomePageState extends State<RaffleHomePage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('فهرست شرکت‌کنندگان',
+                          Text('افزودن دستی شرکت‌کننده',
                               style: Theme.of(context).textTheme.titleLarge),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _singleNameController,
+                                  textInputAction: TextInputAction.done,
+                                  onSubmitted: (_) => _addSingleParticipant(),
+                                  decoration: const InputDecoration(
+                                    hintText: 'نام یک شرکت‌کننده',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              FilledButton(
+                                onPressed: _addSingleParticipant,
+                                child: const Text('افزودن'),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 28),
+                          Text('افزودن چند نفر باهم',
+                              style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
                           Text(
-                            'نام‌ها را وارد کن؛ هر نام را در یک خط بنویس. جداکننده‌های ویرگول و نقطه‌ویرگول هم پذیرفته می‌شوند.',
+                            'هر نام را در یک خط بنویس یا نام‌ها را با ویرگول جدا کن.',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
@@ -184,23 +235,15 @@ class _RaffleHomePageState extends State<RaffleHomePage>
                           Text('تنظیم قرعه‌کشی',
                               style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              const Expanded(child: Text('تعداد برنده‌ها')),
-                              DropdownButton<int>(
-                                value: _winnerCount,
-                                items: List.generate(
-                                  10,
-                                  (index) => DropdownMenuItem(
-                                    value: index + 1,
-                                    child: Text('${index + 1} نفر'),
-                                  ),
-                                ),
-                                onChanged: (value) => setState(
-                                  () => _winnerCount = value ?? 1,
-                                ),
-                              ),
-                            ],
+                          TextField(
+                            controller: _winnerCountController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'تعداد دلخواه برنده‌ها',
+                              helperText: 'هر عدد مثبتی وارد کن؛ تعداد برنده‌ها نباید از شرکت‌کنندگان بیشتر باشد.',
+                              border: OutlineInputBorder(),
+                            ),
+                            onChanged: _updateWinnerCount,
                           ),
                           const SizedBox(height: 18),
                           AnimatedBuilder(
