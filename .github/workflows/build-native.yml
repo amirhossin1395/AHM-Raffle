@@ -141,9 +141,6 @@ jobs:
           p.write_text(s, encoding="utf-8")
           PY
           keytool -list -keystore android/app/ahm-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-      - name: Remove temporary signing key from workspace
-        if: always()
-        run: rm -f android/app/ahm-release.jks
 
       - name: Build release APK with network retries
         shell: bash
@@ -157,6 +154,9 @@ jobs:
             fi
           done
           exit 1
+      - name: Remove temporary signing key from workspace
+        if: always()
+        run: rm -f android/app/ahm-release.jks
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
