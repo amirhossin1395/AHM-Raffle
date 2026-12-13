@@ -1,3 +1,4 @@
+// ©️2026 AHM
 import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
@@ -44,7 +45,6 @@ class _RafflePageState extends State<RafflePage> with SingleTickerProviderStateM
   final bulk = TextEditingController();
   final search = TextEditingController();
   final count = TextEditingController(text: '1');
-  final rng = Random.secure();
   late final AnimationController spin;
   bool ready = false, busy = false, removeWinners = false, wheel = true;
   String query = '';
@@ -97,7 +97,7 @@ class _RafflePageState extends State<RafflePage> with SingleTickerProviderStateM
   }
   Future<void> delete(int i) async {
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-      title: const Text('حذف شود؟'), content: Text('${people[i]}'),
+      title: const Text('حذف شود؟'), content: Text(people[i]),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('لغو')),
         FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('حذف'))]));
     if (ok != true) return; setState(() => people.removeAt(i)); await _save();
@@ -227,7 +227,7 @@ class _RafflePageState extends State<RafflePage> with SingleTickerProviderStateM
           if(history.isEmpty)const Text('هنوز قرعه‌ای ثبت نشده است.') else ...history.take(3).map((h)=>ListTile(
             leading:const Icon(Icons.history),title:Text(h.winners.join('، ')),subtitle:Text('${h.date.toLocal()} • از ${h.total} نفر')))
         ]))),
-        const SizedBox(height:12),const Text('نسخه ۰.۲.۰ • ذخیره‌سازی محلی روی دستگاه',textAlign:TextAlign.center,style:TextStyle(color:Colors.black54,fontSize:12))
+        const SizedBox(height:12),const Text('نسخه ۰.۲.۰ • ذخیره‌سازی محلی روی دستگاه • ©️2026 AHM',textAlign:TextAlign.center,style:TextStyle(color:Colors.black54,fontSize:12))
       ]))));
   }
 }
