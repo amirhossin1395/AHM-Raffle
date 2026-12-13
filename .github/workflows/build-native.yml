@@ -1,4 +1,4 @@
-name: Build AHM Raffle for Windows and Android
+name: Build AHM Raffle QA packages
 
 on:
   push:
@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -33,7 +35,7 @@ jobs:
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: AHM-Raffle-Android-APK
+          name: AHM-Raffle-Android-QA-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
@@ -44,6 +46,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -61,11 +65,11 @@ jobs:
         run: flutter build windows --release
       - name: Package Windows application
         shell: pwsh
-        run: Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "AHM-Raffle-Windows-x64.zip" -Force
+        run: Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "AHM-Raffle-Windows-QA-x64.zip" -Force
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: AHM-Raffle-Windows-x64
-          path: AHM-Raffle-Windows-x64.zip
+          name: AHM-Raffle-Windows-QA-x64
+          path: AHM-Raffle-Windows-QA-x64.zip
           if-no-files-found: error
           retention-days: 14
