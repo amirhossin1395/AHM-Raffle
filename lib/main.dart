@@ -228,8 +228,7 @@ class _RafflePageState extends State<RafflePage> with SingleTickerProviderStateM
             leading:const Icon(Icons.history),title:Text(h.winners.join('، ')),subtitle:Text('${h.date.toLocal()} • از ${h.total} نفر')))
         ]))),
         const SizedBox(height:12),const Text('نسخه ۰.۲.۰ • ذخیره‌سازی محلی روی دستگاه',textAlign:TextAlign.center,style:TextStyle(color:Colors.black54,fontSize:12))
-      ]))))
-    );
+      ]))));
   }
 }
 
