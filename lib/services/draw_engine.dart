@@ -1,3 +1,4 @@
+// ©️2026 AHM
 import 'dart:math';
 
 /// Result of a draw. Indices identify entries, not names, so equal names
