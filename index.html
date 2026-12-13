@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17142b">
+  <meta name="description" content="AHM Raffle، ابزار رایگان و فارسی انتخاب تصادفی با گردونه، فهرست شرکت‌کنندگان و ذخیره‌سازی محلی.">
+  <title>AHM Raffle | قرعه‌کشی آنلاین و آفلاین</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🎡%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="صفحه اصلی AHM Raffle"><span class="brand-mark">✦</span><span>AHM <b>Raffle</b><small>انتخاب تصادفی، ساده و شفاف</small></span></a>
+    <div class="top-actions">
+      <span class="status" id="connectionStatus">● آماده</span>
+      <button class="icon-btn" id="themeBtn" title="تغییر پوسته" aria-label="تغییر پوسته">☾</button>
+      <button class="icon-btn" id="soundBtn" title="روشن/خاموش کردن صدا" aria-label="روشن/خاموش کردن صدا">♫</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">نسخه وب • بدون نصب</span>
+        <h1>قرعه‌کشی، با چند کلیک 🎉</h1>
+        <p>اسم‌ها را وارد کن، روش انتخاب را مشخص کن و نتیجه را شفاف ببین. اطلاعاتت روی همین دستگاه می‌ماند.</p>
+        <div class="hero-tags"><span>✓ فارسی و راست‌چین</span><span>✓ موبایل و دسکتاپ</span><span>✓ قابل استفاده آفلاین پس از بارگذاری اول</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="trophy">🏆</div><span class="spark s1">✦</span><span class="spark s2">✧</span></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat"><span>شرکت‌کنندگان</span><strong id="participantCount">۰</strong></article>
+      <article class="stat"><span>برندگان این نوبت</span><strong id="winnerCountStat">۰</strong></article>
+      <article class="stat"><span>قرعه‌کشی‌های انجام‌شده</span><strong id="drawCount">۰</strong></article>
+      <article class="stat"><span>وضعیت ذخیره‌سازی</span><strong class="small-stat" id="saveStatus">محلی</strong></article>
+    </section>
+
+    <div class="workspace">
+      <section class="panel participants-panel">
+        <div class="panel-heading"><div><span class="step">۱</span><h2>فهرست شرکت‌کنندگان</h2></div><span class="muted" id="listSummary">هنوز کسی اضافه نشده</span></div>
+        <label class="field-label" for="singleInput">افزودن سریع یک نفر</label>
+        <div class="inline-form"><input id="singleInput" type="text" maxlength="120" placeholder="نام شرکت‌کننده را بنویس…"><button class="primary-btn" id="addOneBtn">افزودن +</button></div>
+        <label class="field-label" for="bulkInput">افزودن چند نفر باهم</label>
+        <textarea id="bulkInput" rows="4" placeholder="هر نام در یک خط، یا با ویرگول جدا شود&#10;مثلاً: سارا، آراد، نیما"></textarea>
+        <div class="button-row"><button class="secondary-btn" id="addBulkBtn">افزودن همه</button><label class="upload-btn">ورود فایل CSV <input id="csvInput" type="file" accept=".csv,.txt,text/csv,text/plain"></label></div>
+        <div class="list-tools"><input id="searchInput" type="search" placeholder="جست‌وجو در اسامی…"><select id="duplicateMode" aria-label="رفتار نام تکراری"><option value="keep">نام تکراری مجاز باشد</option><option value="skip">نام تکراری نادیده گرفته شود</option></select></div>
+        <div class="participant-list" id="participantList"><div class="empty-state">فهرست هنوز خالی است. اولین اسم را اضافه کن!</div></div>
+        <div class="list-footer"><span id="visibleCount">۰ مورد</span><button class="text-btn danger-text" id="clearParticipantsBtn">پاک‌کردن فهرست</button></div>
+      </section>
+
+      <section class="panel draw-panel">
+        <div class="panel-heading"><div><span class="step">۲</span><h2>تنظیم و اجرای قرعه‌کشی</h2></div><span class="live-pill">آماده اجرا</span></div>
+        <div class="mode-switch" role="group" aria-label="روش انتخاب">
+          <button class="mode-btn active" data-mode="wheel">🎡 گردونه شانس</button>
+          <button class="mode-btn" data-mode="list">⚡ انتخاب سریع</button>
+        </div>
+        <div class="wheel-wrap" id="wheelWrap">
+          <div class="pointer"></div>
+          <canvas id="wheel" width="520" height="520" aria-label="گردونه شرکت‌کنندگان"></canvas>
+          <div class="wheel-center">AHM<br><small>RAFFLE</small></div>
+        </div>
+        <div class="quick-display hidden" id="quickDisplay"><span>برنده انتخاب‌شده</span><strong id="quickWinner">؟</strong><small>انتخاب تصادفی رمزنگارانه مرورگر</small></div>
+        <div class="draw-settings">
+          <label for="winnerAmount">تعداد برنده‌ها</label><input id="winnerAmount" type="number" min="1" step="1" value="1" inputmode="numeric">
+          <label class="check-line"><input id="removeWinners" type="checkbox"> برنده‌ها از فهرست بعدی حذف شوند</label>
+        </div>
+        <button class="draw-btn" id="drawBtn"><span>✦</span> شروع قرعه‌کشی</button>
+        <p class="hint" id="drawHint">برای شروع، حداقل یک شرکت‌کننده اضافه کن.</p>
+        <div class="result-box" id="resultBox"><div class="result-placeholder">🏅<br>نتیجه قرعه‌کشی اینجا نمایش داده می‌شود</div></div>
+        <div class="button-row result-actions"><button class="secondary-btn" id="copyWinnersBtn" disabled>کپی نتایج</button><button class="secondary-btn" id="exportWinnersBtn" disabled>خروجی نتایج CSV</button></div>
+      </section>
+    </div>
+
+    <section class="panel tools-panel">
+      <div class="panel-heading"><div><span class="step">۳</span><h2>ابزارها و مدیریت اطلاعات</h2></div></div>
+      <div class="tool-grid">
+        <button class="tool-card" id="exportListBtn"><span>📄</span><b>خروجی فهرست CSV</b><small>سازگار با Excel</small></button>
+        <button class="tool-card" id="backupBtn"><span>🛡️</span><b>پشتیبان‌گیری</b><small>ذخیره همه اطلاعات در JSON</small></button>
+        <label class="tool-card file-tool"><span>📥</span><b>بازیابی پشتیبان</b><small>بارگذاری فایل JSON</small><input id="backupInput" type="file" accept=".json,application/json"></label>
+        <button class="tool-card" id="printBtn"><span>🖨️</span><b>چاپ / ذخیره PDF</b><small>از پنجره چاپ مرورگر</small></button>
+        <button class="tool-card" id="historyBtn"><span>🕘</span><b>تاریخچه قرعه‌کشی</b><small>مشاهده نتایج قبلی</small></button>
+        <button class="tool-card" id="helpBtn"><span>💡</span><b>راهنما و میانبرها</b><small>راهنمای استفاده</small></button>
+      </div>
+      <div class="history-area hidden" id="historyArea"></div>
+    </section>
+
+    <footer><b>AHM Raffle</b> • ابزار رایگان انتخاب تصادفی برای آموزش، رویدادها و هدیه‌های بدون پرداخت ورودی.<br><span>نسخه وب اولیه • اطلاعات در حافظه محلی مرورگر ذخیره می‌شود. برای حفظ اطلاعات، از پشتیبان‌گیری استفاده کن.</span></footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="helpDialog"><div class="dialog-head"><h2>راهنمای AHM Raffle</h2><button class="icon-btn" id="closeHelp">✕</button></div><p>۱. نام‌ها را تکی، گروهی یا با فایل CSV وارد کن.</p><p>۲. گردونه یا انتخاب سریع را انتخاب کن و تعداد برنده‌ها را بنویس.</p><p>۳. برای جلوگیری از برنده‌شدن دوباره، گزینه حذف برنده‌ها را فعال کن.</p><p>۴. از پشتیبان‌گیری برای انتقال اطلاعات به دستگاه دیگر استفاده کن.</p><p><b>میانبرها:</b> Enter در کادر افزودن سریع، نام را اضافه می‌کند. Ctrl + Enter قرعه‌کشی را اجرا می‌کند.</p><p class="muted">این نسخه برای قرعه‌کشی رایگان و غیرشرط‌بندی طراحی شده است. برای استفاده آفلاین، سایت باید یک‌بار در مرورگر بارگذاری شود.</p></dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
