@@ -46,6 +46,8 @@ jobs:
     name: Build Windows EXE package
     runs-on: windows-latest
     steps:
+      - name: Install unzip required by Flutter setup
+        run: choco install unzip -y --no-progress
       - name: Configure Git for SHA-256 repository
         run: git config --global init.defaultObjectFormat sha256
       - name: Checkout
