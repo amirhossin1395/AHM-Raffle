@@ -94,6 +94,57 @@ jobs:
         run: flutter test
       - name: Analyze Dart code
         run: flutter analyze --no-fatal-infos
+      - name: Configure private Android release signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          mkdir -p android/app
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/ahm-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text(encoding="utf-8")
+          if 'create("ahmRelease")' in s:
+              raise SystemExit("Release signing configuration already exists; refusing duplicate insertion.")
+          block = '''
+              signingConfigs {
+                  create("ahmRelease") {
+                      storeFile = file("ahm-release.jks")
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          '''
+          if "android {" not in s:
+              raise SystemExit("Could not locate android block in generated Gradle file.")
+          s = s.replace("android {", "android {\n" + block, 1)
+          if "signingConfig = signingConfigs.debug" not in s:
+              raise SystemExit("Could not locate default debug signing configuration.")
+          s = s.replace(
+              "signingConfig = signingConfigs.debug",
+              'signingConfig = signingConfigs.getByName("ahmRelease")',
+              1
+          )
+          p.write_text(s, encoding="utf-8")
+          PY
+          keytool -list -keystore android/app/ahm-release.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+      - name: Remove temporary signing key from workspace
+        if: always()
+        run: rm -f android/app/ahm-release.jks
+
       - name: Build release APK with network retries
         shell: bash
         run: |
