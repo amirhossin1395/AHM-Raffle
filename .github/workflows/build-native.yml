@@ -27,6 +27,10 @@ jobs:
           cache: true
       - name: Generate native platform folders
         run: flutter create --platforms=android,windows --project-name ahm_raffle --org com.ahmraffle .
+      - name: Generate AHM app icon
+        run: |
+          python3 -m pip install --disable-pip-version-check pillow
+          python3 tool/generate_icon.py
       - name: Prefer Google-hosted Maven Central mirror
         shell: bash
         run: |
@@ -42,6 +46,8 @@ jobs:
           PY
       - name: Get dependencies
         run: flutter pub get
+      - name: Generate platform launcher icons
+        run: dart run flutter_launcher_icons
       - name: Run Flutter tests
         run: flutter test
       - name: Analyze Dart code
@@ -85,8 +91,14 @@ jobs:
           cache: true
       - name: Generate native platform folders
         run: flutter create --platforms=android,windows --project-name ahm_raffle --org com.ahmraffle .
+      - name: Generate AHM app icon
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python tool/generate_icon.py
       - name: Get dependencies
         run: flutter pub get
+      - name: Generate platform launcher icons
+        run: dart run flutter_launcher_icons
       - name: Run Flutter tests
         run: flutter test
       - name: Analyze Dart code
