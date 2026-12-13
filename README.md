@@ -78,7 +78,6 @@
 ## اسناد پروژه
 
 - [سند طراحی محصول و نقشه راه](docs/ULTRA_DESIGN.md)
-- [متن پیشنهادی معرفی در فروشگاه مایکت](docs/MYKET_STORE_LISTING_FA.md)
 - [سیاست حریم خصوصی فارسی](docs/PRIVACY_POLICY_FA.md)
 
 ## کاربرد پروژه
