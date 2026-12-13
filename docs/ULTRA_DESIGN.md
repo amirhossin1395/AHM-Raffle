@@ -76,3 +76,7 @@ Use stable IDs; never use display names as unique keys. Store dates in ISO-8601 
 10. Release notes, privacy policy, license, checksums, and signed production builds where signing credentials are available.
 
 A feature is not considered complete until its implementation, tests, and platform behavior are verified.
+
+---
+
+©️2026 AHM
