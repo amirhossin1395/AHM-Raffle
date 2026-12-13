@@ -5,6 +5,7 @@ import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'services/draw_engine.dart';
 
 void main() => runApp(const AhmRaffleApp());
 
@@ -107,12 +108,15 @@ class _RafflePageState extends State<RafflePage> with SingleTickerProviderStateM
     if (n == null || n < 1 || n > people.length) { msg('تعداد برنده باید بین ۱ تا تعداد افراد باشد.'); return; }
     final total = people.length; setState(() => busy = true);
     if (wheel) await spin.forward(from: 0);
-    final pool = List<String>.of(people); final winners = <String>[];
-    for (var i = 0; i < n; i++) { winners.add(pool.removeAt(rng.nextInt(pool.length))); }
+    final result = DrawEngine.pick(people, n);
+    final winners = result.items;
     if (!mounted) return;
     setState(() {
       history.insert(0, DrawEntry(DateTime.now(), winners, total));
-      if (removeWinners) { for (final w in winners) { people.remove(w); } }
+      if (removeWinners) {
+        final selected = List<int>.of(result.indices)..sort((a, b) => b.compareTo(a));
+        for (final index in selected) { people.removeAt(index); }
+      }
       busy = false;
     });
     await _save(); showWinners(winners);
