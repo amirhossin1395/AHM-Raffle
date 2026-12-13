@@ -98,13 +98,20 @@ class _RaffleHomePageState extends State<RaffleHomePage>
 
   Future<void> _drawWinners() async {
     if (_isDrawing || _participants.isEmpty) return;
-    if (_winnerCount > _participants.length) {
+    final requestedCount = int.tryParse(_winnerCountController.text.trim());
+    if (requestedCount == null || requestedCount < 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعداد برنده‌ها نمی‌تواند از تعداد شرکت‌کنندگان بیشتر باشد.')),
+        const SnackBar(content: Text('تعداد برنده‌ها را با یک عدد صحیح مثبت وارد کن.')),
       );
       return;
     }
-    final count = _winnerCount;
+    if (requestedCount > _participants.length) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعداد برنده‌ها نمی‌تواند از تعداد شرکت‌کنندگان بیشتر باشد.')),
+      );
+      return;
+    }
+    final count = requestedCount;
     setState(() {
       _isDrawing = true;
       _winners.clear();
