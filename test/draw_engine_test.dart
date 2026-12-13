@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ahm_raffle/services/draw_engine.dart';
 
-class FixedRandom extends Random {
+class FixedRandom implements Random {
   FixedRandom(this.values);
   final List<int> values;
   int cursor = 0;
